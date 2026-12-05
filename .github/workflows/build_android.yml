@@ -29,16 +29,17 @@ jobs:
 
       - name: Set NDK path (use pre-installed on runner)
         run: |
-          # GitHub Actions ubuntu-22.04 has NDK pre-installed
           NDK_PATH=$(ls -d $ANDROID_SDK_ROOT/ndk/* 2>/dev/null | sort -V | tail -1)
           if [ -z "$NDK_PATH" ]; then
-            # fallback: install manually
             wget -q https://dl.google.com/android/repository/android-ndk-r23c-linux.zip -O ndk.zip
             unzip -q ndk.zip -d $HOME
             NDK_PATH="$HOME/android-ndk-r23c"
           fi
+          NDK_VER=$(basename "$NDK_PATH")
           echo "ANDROID_NDK_ROOT=$NDK_PATH" >> $GITHUB_ENV
-          echo "Using NDK at: $NDK_PATH"
+          echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
+          echo "NDK_VER=$NDK_VER" >> $GITHUB_ENV
+          echo "Using NDK $NDK_VER at: $NDK_PATH"
           ls $NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android*-clang++ 2>/dev/null | head -2
 
       - name: Verify CubismSDK
@@ -50,7 +51,8 @@ jobs:
           scons \
             platform=android \
             arch=arm64 \
-            target=template_release
+            target=template_release \
+            ndk_version=$NDK_VER
 
       - name: Check output
         run: |
