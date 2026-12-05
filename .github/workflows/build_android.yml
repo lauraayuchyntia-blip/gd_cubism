@@ -33,9 +33,10 @@ jobs:
           echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/23.2.8568313" >> $GITHUB_ENV
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/23.2.8568313" >> $GITHUB_ENV
 
-      - name: Verify CubismSDK
+      - name: Extract and Verify CubismSDK
         run: |
-          ls thirdparty/CubismSdkForNative-5-r.5/Core/lib/android/arm64-v8a/
+          7z x thirdparty/CubismSdkForNative.7z -othirdparty/ -y
+          ls thirdparty/CubismSdkForNative-*/Core/lib/android/arm64-v8a/
 
       - name: Build libgd_cubism for Android arm64
         run: |
