@@ -47,12 +47,13 @@ jobs:
 
       - name: Check output
         run: |
-          ls -lh bin/
-          file bin/libgd_cubism.android.release.arm64.so
+          ls -lh demo/addons/gd_cubism/bin/android/arm64/
+          file demo/addons/gd_cubism/bin/android/arm64/libgd_cubism.android.release.arm64.so
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: libgd_cubism-android-arm64
-          path: bin/libgd_cubism.android.release.arm64.so
+          path: demo/addons/gd_cubism/bin/android/arm64/libgd_cubism.android.release.arm64.so
           retention-days: 14
+          
