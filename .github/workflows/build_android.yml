@@ -27,26 +27,30 @@ jobs:
           git clone --depth 1 --branch 4.3-stable \
             https://github.com/godotengine/godot.git ../godot
 
-      - name: Setup Android SDK + NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK 23.2.8568313
+      - name: Set NDK path (use pre-installed on runner)
         run: |
-          sdkmanager "ndk;23.2.8568313"
-          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/23.2.8568313" >> $GITHUB_ENV
+          # GitHub Actions ubuntu-22.04 has NDK pre-installed
+          NDK_PATH=$(ls -d $ANDROID_SDK_ROOT/ndk/* 2>/dev/null | sort -V | tail -1)
+          if [ -z "$NDK_PATH" ]; then
+            # fallback: install manually
+            wget -q https://dl.google.com/android/repository/android-ndk-r23c-linux.zip -O ndk.zip
+            unzip -q ndk.zip -d $HOME
+            NDK_PATH="$HOME/android-ndk-r23c"
+          fi
+          echo "ANDROID_NDK_ROOT=$NDK_PATH" >> $GITHUB_ENV
+          echo "Using NDK at: $NDK_PATH"
+          ls $NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android*-clang++ 2>/dev/null | head -2
 
       - name: Verify CubismSDK
         run: |
-          ls thirdparty/
-          ls thirdparty/CubismSdkForNative-5-r.5/Core/
+          ls thirdparty/CubismSdkForNative-5-r.5/Core/lib/android/arm64-v8a/
 
       - name: Build libgd_cubism for Android arm64
         run: |
           scons \
             platform=android \
             arch=arm64 \
-            target=template_release \
-            godot_path=../godot
+            target=template_release
 
       - name: Check output
         run: |
